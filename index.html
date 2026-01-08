@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Daily Improvement Tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6f8;
+  margin: 0;
+  padding-top: 60px;
+}
+
+.nav {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  background: #fff;
+  display: flex;
+  box-shadow: 0 2px 5px rgba(0,0,0,.1);
+}
+.nav button {
+  flex: 1;
+  padding: 15px;
+  border: none;
+  background: none;
+  font-size: 15px;
+}
+.nav button.active {
+  border-bottom: 3px solid #4CAF50;
+  font-weight: bold;
+  color: #4CAF50;
+}
+
+.section { display: none; }
+.section.active { display: block; }
+
+.box {
+  background: #fff;
+  margin: 12px;
+  padding: 15px;
+  border-radius: 12px;
+}
+
+.task {
+  margin-bottom: 10px;
+}
+.task small {
+  color: #666;
+  display: block;
+  font-size: 12px;
+  margin-left: 22px;
+}
+
+.submit {
+  width: 90%;
+  margin: 20px auto;
+  display: block;
+  padding: 12px;
+  background: #4CAF50;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+}
+
+table {
+  width: 95%;
+  margin: 15px auto;
+  border-collapse: collapse;
+  background: #fff;
+}
+th, td {
+  padding: 10px;
+  border-bottom: 1px solid #ddd;
+  text-align: center;
+}
+
+.review-btn {
+  background: #2196F3;
+  color: white;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 6px;
+}
+
+canvas {
+  background: #fff;
+  margin: 15px;
+  border-radius: 12px;
+}
+
+/* MODAL */
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+}
+.modal-content {
+  background: white;
+  margin: 80px auto;
+  width: 90%;
+  padding: 15px;
+  border-radius: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAV -->
+<div class="nav">
+  <button onclick="show('home')" id="btn-home" class="active">🏠 Home</button>
+  <button onclick="show('history')" id="btn-history">📊 History</button>
+  <button onclick="show('setting')" id="btn-setting">⏰ Setting</button>
+</div>
+
+<!-- HOME -->
+<div id="home" class="section active">
+
+  <div class="box">
+    <h3>🌅 Pagi</h3>
+    <div class="task">
+      <label><input type="checkbox"> Minum Air</label>
+      <small>Target total 2–3 liter per hari</small>
+    </div>
+    <div class="task">
+      <label><input type="checkbox"> Posture Wall Test</label>
+      <small>Tempel punggung ke dinding 1–2 menit</small>
+    </div>
+    <div class="task">
+      <label><input type="checkbox"> Chin Tuck</label>
+      <small>10–15 repetisi untuk leher</small>
+    </div>
+  </div>
+
+  <div class="box">
+    <h3>🕛 Siang</h3>
+    <div class="task">
+      <label><input type="checkbox"> Duduk Tegak</label>
+      <small>Bahunya lurus, kepala tidak maju</small>
+    </div>
+    <div class="task">
+      <label><input type="checkbox"> Tarik Napas Dalam</label>
+      <small>5x napas dalam untuk relaksasi</small>
+    </div>
+  </div>
+
+  <div class="box">
+    <h3>🌆 Sore</h3>
+    <div class="task">
+      <label><input type="checkbox"> Push-up</label>
+      <small>10–30 repetisi sesuai kemampuan</small>
+    </div>
+    <div class="task">
+      <label><input type="checkbox"> Plank</label>
+      <small>30–60 detik</small>
+    </div>
+    <div class="task">
+      <label><input type="checkbox"> Stretching</label>
+      <small>Bahunya & punggung</small>
+    </div>
+  </div>
+
+  <div class="box">
+    <h3>🌙 Malam</h3>
+    <div class="task">
+      <label><input type="checkbox"> Stop HP</label>
+      <small>Minimal 30 menit sebelum tidur</small>
+    </div>
+    <div class="task">
+      <label><input type="checkbox"> Relaksasi</label>
+      <small>Napas / doa / tenangin pikiran</small>
+    </div>
+    <div class="task">
+      <label><input type="checkbox"> Tidur Tepat Waktu</label>
+      <small>Target tidur jam 23.00</small>
+    </div>
+  </div>
+
+  <button class="submit" onclick="submitDay()">✅ Submit Hari Ini</button>
+</div>
+
+<!-- HISTORY -->
+<div id="history" class="section">
+  <canvas id="chart" width="350" height="200"></canvas>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Tanggal</th>
+        <th>Status</th>
+        <th>Score</th>
+        <th>Review</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+</div>
+
+<!-- SETTING -->
+<div id="setting" class="section">
+  <div class="box">
+    <h3>⏰ Pengingat</h3>
+    Jam: <input type="time" id="reminderTime"><br><br>
+    Hari:
+    <label><input type="checkbox" class="day" value="1"> Senin</label>
+    <label><input type="checkbox" class="day" value="2"> Selasa</label>
+    <label><input type="checkbox" class="day" value="3"> Rabu</label>
+    <label><input type="checkbox" class="day" value="4"> Kamis</label>
+    <label><input type="checkbox" class="day" value="5"> Jumat</label>
+    <label><input type="checkbox" class="day" value="6"> Sabtu</label>
+    <label><input type="checkbox" class="day" value="0"> Minggu</label>
+    <br><br>
+    <button onclick="saveReminder()">Simpan</button>
+  </div>
+</div>
+
+<!-- REVIEW MODAL -->
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <h3>📋 Review Aktivitas</h3>
+    <ul id="reviewList"></ul>
+    <button onclick="closeModal()">Tutup</button>
+  </div>
+</div>
+
+<script>
+let historyData = JSON.parse(localStorage.getItem("history")) || [];
+let score = parseInt(localStorage.getItem("score")) || 0;
+
+function show(id){
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.getElementById("btn-"+id).classList.add("active");
+  if(id==="history"){ renderTable(); drawChart(); }
+}
+
+function submitDay(){
+  let checks=document.querySelectorAll("#home input[type='checkbox']");
+  let done=0, activities=[];
+
+  checks.forEach(c=>{
+    activities.push({name:c.parentNode.textContent.trim(), done:c.checked});
+    if(c.checked) done++;
+    c.checked=false;
+  });
+
+  let status;
+  if(done===checks.length){ score+=10; status="✅"; }
+  else { score=Math.max(0,score-5); status="❌"; }
+
+  historyData.push({
+    date:new Date().toLocaleDateString(),
+    status, score, activities
+  });
+
+  localStorage.setItem("history",JSON.stringify(historyData));
+  localStorage.setItem("score",score);
+  alert("Tersimpan!");
+}
+
+function renderTable(){
+  let body=document.getElementById("tableBody");
+  body.innerHTML="";
+  historyData.forEach((h,i)=>{
+    body.innerHTML+=`
+      <tr>
+        <td>${h.date}</td>
+        <td>${h.status}</td>
+        <td>${h.score}</td>
+        <td><button class="review-btn" onclick="review(${i})">Review</button></td>
+      </tr>`;
+  });
+}
+
+function review(i){
+  let list=document.getElementById("reviewList");
+  list.innerHTML="";
+  historyData[i].activities.forEach(a=>{
+    list.innerHTML+=`<li>${a.done?"✅":"❌"} ${a.name}</li>`;
+  });
+  document.getElementById("modal").style.display="block";
+}
+
+function closeModal(){
+  document.getElementById("modal").style.display="none";
+}
+
+function drawChart(){
+  let c=document.getElementById("chart"),ctx=c.getContext("2d");
+  ctx.clearRect(0,0,c.width,c.height);
+  if(historyData.length<2) return;
+  let max=Math.max(...historyData.map(h=>h.score))+10;
+  let step=c.width/(historyData.length-1);
+
+  ctx.beginPath();
+  ctx.moveTo(0,c.height-(historyData[0].score/max)*c.height);
+  historyData.forEach((h,i)=>{
+    ctx.lineTo(i*step,c.height-(h.score/max)*c.height);
+  });
+  ctx.strokeStyle="#4CAF50";
+  ctx.lineWidth=3;
+  ctx.stroke();
+}
+
+/* REMINDER */
+function saveReminder(){
+  let time=document.getElementById("reminderTime").value;
+  let days=[...document.querySelectorAll(".day:checked")].map(d=>d.value);
+  localStorage.setItem("reminder",JSON.stringify({time,days}));
+  alert("Pengingat disimpan");
+}
+
+if("Notification" in window){
+  Notification.requestPermission();
+}
+
+setInterval(()=>{
+  let r=JSON.parse(localStorage.getItem("reminder"));
+  if(!r) return;
+  let now=new Date();
+  let day=now.getDay();
+  let time=now.toTimeString().slice(0,5);
+
+  if(r.days.includes(day.toString()) && r.time===time){
+    new Notification("Daily Tracker",{
+      body:"Jangan lupa submit hari ini 💪"
+    });
+  }
+},60000);
+</script>
+
+</body>
+</html>
